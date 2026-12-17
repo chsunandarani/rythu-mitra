@@ -1,0 +1,9 @@
+.env
+*.db
+__pycache__/
+.venv/
+venv/
+*.json
+!package.json
+check_out.wav
+check_out.mp3

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agronomist · Crop reports</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --leaf:#1f4d2b; --leaf-2:#2f7a43; --ink:#17261b; --muted:#5f6f63; --line:rgba(31,77,43,.14);
+          --danger:#c8402f; --warn:#e2952a; --ok:#2f8a4c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Inter","Noto Sans Telugu",system-ui,sans-serif; color:var(--ink);
+         background:linear-gradient(180deg,#f7f3e3,#e5f0d6); min-height:100vh; }
+  main { max-width:1000px; margin:0 auto; padding:18px 14px 40px; }
+  h1 { margin:0; font-size:22px; color:var(--leaf); }
+  .sub { color:var(--muted); font-size:13px; margin:4px 0 16px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:16px; padding:12px; }
+  .stat b { display:block; font-size:24px; } .stat span { font-size:12px; color:var(--muted); }
+  .stat.high b { color:var(--danger); } .stat.medium b { color:var(--warn); } .stat.low b { color:var(--ok); }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .filters button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:7px 14px; font:inherit; cursor:pointer; }
+  .filters button.on { background:var(--leaf); color:#fff; }
+  .list { display:grid; gap:10px; }
+  .item { background:#fff; border:1px solid var(--line); border-left:6px solid var(--ok); border-radius:16px; padding:14px; }
+  .item.high { border-left-color:var(--danger); } .item.medium { border-left-color:var(--warn); }
+  .top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .crop { font-weight:700; font-size:17px; text-transform:capitalize; }
+  .sev { padding:2px 10px; border-radius:999px; color:#fff; font-size:11px; text-transform:uppercase; font-weight:700; background:var(--ok); }
+  .sev.high { background:var(--danger); } .sev.medium { background:var(--warn); }
+  .when { color:var(--muted); font-size:12px; margin-left:auto; }
+  .facts { font-size:14px; margin:8px 0; line-height:1.5; }
+  .facts span { color:var(--muted); }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+  .call { background:var(--leaf-2); color:#fff; text-decoration:none; border-radius:10px; padding:8px 14px; font-weight:600; font-size:14px; }
+  details { font-size:13px; color:var(--muted); }
+  details pre { white-space:pre-wrap; font-family:inherit; background:#f6f8f4; border-radius:10px; padding:10px; color:var(--ink); }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  @media (max-width:560px) { .stats { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>🌾 Crop issue reports</h1>
+  <p class="sub">Logged by Rythu Mitra voice calls · urgent ones first · refreshes every 15 s</p>
+  <div class="stats" id="stats"></div>
+  <div class="filters" id="filters">
+    <button data-f="all" class="on">All</button><button data-f="high">High</button>
+    <button data-f="medium">Medium</button><button data-f="low">Low</button>
+  </div>
+  <div class="list" id="list"></div>
+</main>
+<script>
+let rows = [], filter = "all";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const rank = { high: 0, medium: 1, low: 2 };
+
+async function load() {
+  rows = await fetch("/api/reports").then((r) => r.json()).catch(() => rows);
+  render();
+}
+function render() {
+  const n = (s) => rows.filter((r) => r.severity === s).length;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat"><b>${rows.length}</b><span>Total reports</span></div>
+     <div class="stat high"><b>${n("high")}</b><span>High</span></div>
+     <div class="stat medium"><b>${n("medium")}</b><span>Medium</span></div>
+     <div class="stat low"><b>${n("low")}</b><span>Low</span></div>`;
+  const shown = rows.filter((r) => filter === "all" || r.severity === filter)
+    .sort((a, b) => (rank[a.severity] ?? 3) - (rank[b.severity] ?? 3) || String(b.created_at).localeCompare(a.created_at));
+  document.getElementById("list").innerHTML = shown.length ? shown.map((r) => `
+    <div class="item ${esc(r.severity)}">
+      <div class="top"><span class="crop">${esc(r.crop || "Unknown crop")}</span>
+        <span class="sev ${esc(r.severity)}">${esc(r.severity || "?")}</span>
+        <span class="when">${esc(r.created_at)} · ${esc(r.farmer_language)}</span></div>
+      <div class="facts">${esc(r.symptoms)}<br>
+        <span>Since</span> ${r.duration_days ? esc(r.duration_days) + " days" : "—"} ·
+        <span>Spread</span> ${esc(r.affected_area || "—")}<br>
+        ${r.photo_observation ? `<span>📷 Photo:</span> ${esc(r.photo_observation)}<br>` : ""}
+        <span>Advice given:</span> ${esc(r.advice_given)}</div>
+      <div class="actions">${r.phone ? `<a class="call" href="tel:+91${esc(r.phone)}">📞 Call +91 ${esc(r.phone)}</a>` : ""}</div>
+      <details><summary>Conversation transcript</summary><pre>${esc(r.transcript)}</pre></details>
+    </div>`).join("") : `<div class="empty">No reports yet.</div>`;
+}
+document.getElementById("filters").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#filters button").forEach((x) => x.classList.remove("on"));
+  b.classList.add("on"); filter = b.dataset.f; render();
+};
+load(); setInterval(load, 15000);
+</script>
+</body>
+</html>
