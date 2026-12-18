@@ -3,7 +3,7 @@
 <!-- Fill this in YOUR OWN words after testing. Keep it short. Delete these comments. -->
 
 **Live link:** https://<your-app>.onrender.com  (first load can take ~50 s, free tier wakes up)
-**Video:** <link>
+**Video:** https://drive.google.com/file/d/1_7qncuypAFOagFYUDo0I63S4ipsw-C4s/view?usp=drive_link
 **Code:** https://github.com/chsunandarani/rythu-mitra
 
 ## Who it's for and why
