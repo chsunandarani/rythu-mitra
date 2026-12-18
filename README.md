@@ -3,7 +3,7 @@
 A voice agent for farmers. A farmer opens a link on their phone and describes a crop problem out loud, in Telugu, English, a mix of both, or 9 other Indian languages. The agent asks a few follow-up questions, gives simple first advice, and saves a short report that an agronomist can act on.
 
 - **Demo video:** https://drive.google.com/file/d/1_7qncuypAFOagFYUDo0I63S4ipsw-C4s/view?usp=drive_link
-- **Live link:** https://<your-app>.onrender.com (free tier, so the first load can take about 50 seconds)
+- **Live link:** https://rythu-mitra-95wq.onrender.com/ (free tier, so the first load can take about 50 seconds)
 
 ## Why I built this
 
